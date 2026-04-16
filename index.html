@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual Exhibition — Student Scripts</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a23;
+    --surface2: #1e2330;
+    --border: rgba(255,255,255,0.08);
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --accent-1: #f59e0b;
+    --accent-2: #3b82f6;
+    --accent-3: #10b981;
+    --accent-4: #8b5cf6;
+    --accent-5: #ec4899;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; line-height: 1.6; }
+
+  .app { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+
+  .header { text-align: center; margin-bottom: 28px; }
+  .header h1 { font-family: var(--font-head); font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: #fff; }
+  .header p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
+  .tab-btn {
+    font-family: var(--font-head); font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+    padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .tab-btn.active { color: #000; border-color: transparent; }
+  .tab-btn[data-g="0"].active { background: var(--accent-1); }
+  .tab-btn[data-g="1"].active { background: var(--accent-2); }
+  .tab-btn[data-g="2"].active { background: var(--accent-3); }
+  .tab-btn[data-g="3"].active { background: var(--accent-4); }
+  .tab-btn[data-g="4"].active { background: var(--accent-5); }
+
+  .group-panel { display: none; animation: fadeIn 0.3s ease; }
+  .group-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .group-header {
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
+    border: 1px solid var(--border); position: relative; overflow: hidden;
+  }
+  .group-header::before {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px; border-radius: 50%;
+    opacity: 0.12; filter: blur(30px);
+  }
+  .g0 .group-header::before { background: var(--accent-1); }
+  .g1 .group-header::before { background: var(--accent-2); }
+  .g2 .group-header::before { background: var(--accent-3); }
+  .g3 .group-header::before { background: var(--accent-4); }
+  .g4 .group-header::before { background: var(--accent-5); }
+
+  .group-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .g0 .group-label { color: var(--accent-1); }
+  .g1 .group-label { color: var(--accent-2); }
+  .g2 .group-label { color: var(--accent-3); }
+  .g3 .group-label { color: var(--accent-4); }
+  .g4 .group-label { color: var(--accent-5); }
+
+  .group-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: #fff; }
+  .group-topic { font-size: 12px; color: var(--muted); margin-top: 4px; font-style: italic; }
+
+  .time-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+  .time-chip { font-size: 11px; padding: 3px 10px; border-radius: 4px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .time-chip span { font-weight: 600; color: var(--text); }
+
+  .script-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 12px; overflow: hidden;
+  }
+  .script-card-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+  }
+  .student-badge {
+    font-family: var(--font-head); font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 4px; white-space: nowrap; letter-spacing: 0.3px;
+  }
+  .g0 .student-badge { background: rgba(245,158,11,0.15); color: var(--accent-1); }
+  .g1 .student-badge { background: rgba(59,130,246,0.15); color: var(--accent-2); }
+  .g2 .student-badge { background: rgba(16,185,129,0.15); color: var(--accent-3); }
+  .g3 .student-badge { background: rgba(139,92,246,0.15); color: var(--accent-4); }
+  .g4 .student-badge { background: rgba(236,72,153,0.15); color: var(--accent-5); }
+
+  .script-role { font-size: 12px; color: var(--muted); }
+  .script-timer { margin-left: auto; font-size: 11px; color: var(--muted); background: var(--surface2); padding: 2px 8px; border-radius: 4px; }
+
+  .script-body { padding: 14px 16px; }
+  .script-text { font-size: 13.5px; line-height: 1.75; color: #d1d5db; }
+  .script-text em { color: #fff; font-style: normal; font-weight: 500; }
+  .stage-note {
+    font-size: 11.5px; color: var(--muted); background: var(--surface2);
+    border-left: 2px solid var(--border); padding: 6px 10px; border-radius: 0 6px 6px 0;
+    margin-top: 10px; font-style: italic;
+  }
+
+  .feedback-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; margin-top: 20px;
+  }
+  .feedback-head {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .feedback-label {
+    font-family: var(--font-head); font-size: 12px; font-weight: 700;
+    letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .g0 .feedback-label { color: var(--accent-1); }
+  .g1 .feedback-label { color: var(--accent-2); }
+  .g2 .feedback-label { color: var(--accent-3); }
+  .g3 .feedback-label { color: var(--accent-4); }
+  .g4 .feedback-label { color: var(--accent-5); }
+
+  .feedback-timer { margin-left: auto; font-size: 11px; color: var(--muted); background: var(--surface2); padding: 2px 8px; border-radius: 4px; }
+  .feedback-body { padding: 14px 16px; }
+  .feedback-activity { margin-bottom: 14px; }
+  .activity-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .activity-desc { font-size: 12.5px; color: #9ca3af; line-height: 1.6; }
+  .poll-options { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .poll-opt {
+    font-size: 12px; padding: 4px 12px; border-radius: 6px;
+    border: 1px solid var(--border); color: var(--muted); background: var(--surface2);
+  }
+  .closer-script {
+    font-size: 13.5px; line-height: 1.75; color: #d1d5db;
+    border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px;
+  }
+  .closer-script em { color: #fff; font-style: normal; font-weight: 500; }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Virtual Exhibition — Student Scripts</h1>
+    <p>8 minutes per group · Select a group to view their full script</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-g="0" onclick="show(0)">☀️ Group 1</button>
+    <button class="tab-btn" data-g="1" onclick="show(1)">💡 Group 2</button>
+    <button class="tab-btn" data-g="2" onclick="show(2)">🛰 Group 3</button>
+    <button class="tab-btn" data-g="3" onclick="show(3)">🕌 Group 4</button>
+    <button class="tab-btn" data-g="4" onclick="show(4)">🔬 Group 5</button>
+  </div>
+
+  <!-- GROUP 1 -->
+  <div class="group-panel g0 active" id="panel-0">
+    <div class="group-header">
+      <div class="group-label">Group 1</div>
+      <div class="group-title">The Solar Engineers</div>
+      <div class="group-topic">Anti-reflective coatings · Thin-film interference · Renewable energy in the UAE</div>
+    </div>
+    <div class="time-bar">
+      <div class="time-chip">Total: <span>8 min</span></div>
+      <div class="time-chip">Presentation: <span>6 min</span></div>
+      <div class="time-chip">Feedback activity: <span>2 min</span></div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 1 — Group Leader</span>
+        <span class="script-role">Introduction</span>
+        <span class="script-timer">~1.5 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Welcome, everyone! We are <em>The Solar Engineers</em>. Our project explores how the UAE is using the science of light waves to make solar energy more powerful.<br><br>
+          You might wonder — if the UAE has so much sunshine, why do solar panels still need improvement? The answer lies in a problem called <em>light reflection</em>. When sunlight hits a solar panel, some of it bounces away instead of being absorbed. But scientists have found a clever solution using a concept called <em>thin-film interference</em>.<br><br>
+          Today we'll show you exactly how this works, and why it matters for the future of clean energy in our country."
+        </div>
+        <div class="stage-note">📌 Speak clearly and make eye contact with the camera. Keep a calm, confident tone.</div>
+      </div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 2</span>
+        <span class="script-role">Digital exhibition walk-through</span>
+        <span class="script-timer">~1.5 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Now I'd like to invite you to visit our digital exhibition wall. Please click on the link I'm sending in the chat now.<br><br>
+          Once you're in, you'll see our project poster. <em>Go ahead and click on it — you can zoom in</em> to read the details about the wave physics we studied. Take a look at the interference diagrams we've drawn and the data we collected about coating thickness.<br><br>
+          <em>[Pause 35 seconds for guests to explore]</em><br><br>
+          Thank you! Please go back to our breakout room now — my teammate will walk you through the explanation."
+        </div>
+        <div class="stage-note">📌 Paste the link in Teams chat before saying this. Smile and wait patiently during the 35-second pause.</div>
+      </div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 3</span>
+        <span class="script-role">Screen share — video explanation</span>
+        <span class="script-timer">~2 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Thank you. Now I'll share my screen and show you our explanation video.<br><br>
+          <em>[Share screen and play video]</em><br><br>
+          As you watched, the key idea is this: when a very thin coating — just nanometers thick — is applied to a solar panel, it causes light waves to <em>interfere with each other</em>. The reflected waves cancel out, which means more light passes through into the panel. This is called <em>destructive interference</em> — and it works in our favour.<br><br>
+          In the UAE, solar farms like those in Mohammed bin Rashid Al Maktoum Solar Park use this technology to increase efficiency in our extreme heat and sunlight conditions."
+        </div>
+        <div class="stage-note">📌 Have the video ready and tested before the session. Keep your mic on and add brief spoken commentary after the video ends.</div>
+      </div>
+    </div>
+    <div class="feedback-section">
+      <div class="feedback-head">
+        <span class="feedback-label">Student 4 + 5 — Closing & Feedback Activity</span>
+        <span class="feedback-timer">~2 min</span>
+      </div>
+      <div class="feedback-body">
+        <div class="feedback-activity">
+          <div class="activity-title">Activity: Quick Poll Question (type in chat)</div>
+          <div class="activity-desc">Student 4 asks guests to type their answer in the Teams chat:</div>
+          <div class="poll-options">
+            <div class="poll-opt">A — The coating reflects MORE light</div>
+            <div class="poll-opt">B — The coating absorbs MORE light in</div>
+            <div class="poll-opt">C — The coating reduces reflection</div>
+          </div>
+          <div class="activity-desc" style="margin-top:8px;">Then Student 5 reads the answers aloud and gives a one-line reaction.</div>
+        </div>
+        <div class="divider"></div>
+        <div class="closer-script">
+          <strong style="font-size:12px;color:var(--accent-1);display:block;margin-bottom:8px;">Student 4 says:</strong>
+          "Before we wrap up, we have one quick question for you — please type your answer in the chat.<br><br>
+          <em>'What does the anti-reflective coating actually do to light waves? — A, B, or C?'</em>"<br><br>
+          <strong style="font-size:12px;color:var(--accent-1);display:block;margin:8px 0;">Student 5 says:</strong>
+          "Wonderful answers! The correct answer is <em>C — it uses destructive interference to reduce reflection</em>, allowing more sunlight to be absorbed. Thank you so much for visiting our exhibition. We hope you leave with a new appreciation for the physics inside every solar panel. Have a great day!"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GROUP 2 -->
+  <div class="group-panel g1" id="panel-1">
+    <div class="group-header">
+      <div class="group-label">Group 2</div>
+      <div class="group-title">The Burj Light Designers</div>
+      <div class="group-topic">Wavelengths · Constructive interference · Burj Khalifa light show design</div>
+    </div>
+    <div class="time-bar">
+      <div class="time-chip">Total: <span>8 min</span></div>
+      <div class="time-chip">Presentation: <span>6 min</span></div>
+      <div class="time-chip">Feedback activity: <span>2 min</span></div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 1 — Group Leader</span>
+        <span class="script-role">Introduction</span>
+        <span class="script-timer">~1.5 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Good day, everyone! We are <em>The Burj Light Designers</em>. Imagine standing at Dubai Fountain on New Year's Eve, watching the Burj Khalifa light up the sky. Have you ever wondered — how do those light shows become so breathtakingly bright and colourful?<br><br>
+          Our project answers that question using the science of <em>wave superposition</em>. We designed a concept for a new Burj Khalifa light show that uses <em>constructive interference</em> — a principle where light waves combine to become even brighter and more vivid.<br><br>
+          Let us take you through our design."
+        </div>
+        <div class="stage-note">📌 You can open with a little excitement in your voice — this is a creative and fun topic!</div>
+      </div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 2</span>
+        <span class="script-role">Digital exhibition walk-through</span>
+        <span class="script-timer">~1.5 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Please click the link I've just shared in the chat to enter our digital exhibition.<br><br>
+          Once inside, find our project wall and <em>click on the poster to zoom in</em>. You'll see our light show design concept — including the wave diagrams showing how two beams of the same wavelength, when perfectly aligned, produce a <em>brighter combined wave</em>. Notice the colour palette we chose and why each wavelength was selected.<br><br>
+          <em>[Pause 35 seconds]</em><br><br>
+          Great, please return to our room whenever you're ready."
+        </div>
+        <div class="stage-note">📌 Make sure the link is already copied and ready to paste the moment you start speaking.</div>
+      </div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 3</span>
+        <span class="script-role">Screen share — video explanation</span>
+        <span class="script-timer">~2 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Let me share my screen and play our project video for you now.<br><br>
+          <em>[Share screen and play video]</em><br><br>
+          As the video showed, constructive interference happens when the <em>crests of two light waves meet at the same point</em> — their amplitudes add together, making the light more intense. For a light show, this means choosing light sources whose waves are <em>in phase</em> — perfectly synchronised.<br><br>
+          In our design, we proposed using LED arrays tuned to the same wavelength aimed at the same target zones on the building. The result? A visually spectacular boost in brightness without needing more electricity."
+        </div>
+        <div class="stage-note">📌 After the video, keep commentary to 2–3 sentences so you don't run over time.</div>
+      </div>
+    </div>
+    <div class="feedback-section">
+      <div class="feedback-head">
+        <span class="feedback-label">Student 4 + 5 — Closing & Feedback Activity</span>
+        <span class="feedback-timer">~2 min</span>
+      </div>
+      <div class="feedback-body">
+        <div class="feedback-activity">
+          <div class="activity-title">Activity: Quick Rating (type a number in chat)</div>
+          <div class="activity-desc">Student 4 asks guests to type 1, 2, or 3 in the chat, then Student 5 responds to the answers.</div>
+          <div class="poll-options">
+            <div class="poll-opt">1 — Waves must have different wavelengths</div>
+            <div class="poll-opt">2 — Waves must be in phase</div>
+            <div class="poll-opt">3 — Waves must be far apart</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="closer-script">
+          <strong style="font-size:12px;color:var(--accent-2);display:block;margin-bottom:8px;">Student 4 says:</strong>
+          "One last question before we say goodbye! Type <em>1, 2, or 3</em> in the chat:<br><br>
+          <em>'For constructive interference to create brighter light, the waves must be... 1, 2, or 3?'</em>"<br><br>
+          <strong style="font-size:12px;color:var(--accent-2);display:block;margin:8px 0;">Student 5 says:</strong>
+          "The answer is <em>2 — the waves must be in phase</em>. When their crests align perfectly, they amplify each other. That's the secret behind our light show design! Thank you so much for being our guests today — we hope next time you see the Burj Khalifa lit up, you'll think about the physics happening in those beams!"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GROUP 3 -->
+  <div class="group-panel g2" id="panel-2">
+    <div class="group-header">
+      <div class="group-label">Group 3</div>
+      <div class="group-title">The Space Communicators</div>
+      <div class="group-topic">UAE Hope Probe · Signal noise · Destructive interference · Deep space communication</div>
+    </div>
+    <div class="time-bar">
+      <div class="time-chip">Total: <span>8 min</span></div>
+      <div class="time-chip">Presentation: <span>6 min</span></div>
+      <div class="time-chip">Feedback activity: <span>2 min</span></div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 1 — Group Leader</span>
+        <span class="script-role">Introduction</span>
+        <span class="script-timer">~1.5 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Welcome! We are <em>The Space Communicators</em>. In 2021, the UAE made history when the Hope Probe became the first Arab spacecraft to orbit another planet — Mars.<br><br>
+          But here's a question most people don't think about: how does the probe send its data across <em>300 million kilometres of space</em> without the signal getting corrupted? The answer involves a type of wave interference called <em>destructive interference</em> — and in space, it's a serious challenge.<br><br>
+          Our project investigates how noise in space causes signals to break down, and what engineers do to protect them."
+        </div>
+        <div class="stage-note">📌 The UAE space context makes this compelling — let that national pride show in your delivery.</div>
+      </div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 2</span>
+        <span class="script-role">Digital exhibition walk-through</span>
+        <span class="script-timer">~1.5 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Please open the link in the chat to visit our exhibition space.<br><br>
+          Look for our project wall and <em>zoom in on the poster</em>. You'll find our wave diagrams showing how a clean signal gets disrupted by background noise waves — when they overlap at opposite phases, the signal partially <em>cancels out</em>. We also included our proposed solution on the right side of the poster.<br><br>
+          <em>[Pause 35 seconds]</em><br><br>
+          Wonderful — please come back when you're ready."
+        </div>
+        <div class="stage-note">📌 Point guests to a specific part of the poster so they know where to look.</div>
+      </div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 3</span>
+        <span class="script-role">Screen share — video explanation</span>
+        <span class="script-timer">~2 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Let me now share my screen to show you our explanation video.<br><br>
+          <em>[Share screen and play video]</em><br><br>
+          As you saw, when the Hope Probe transmits a radio wave signal, cosmic radiation and other wave sources in space can interfere with it. If a noise wave meets the signal <em>in opposite phase</em>, it causes destructive interference — weakening or distorting the data.<br><br>
+          To solve this, engineers use techniques like <em>error-correcting codes</em> and powerful directional dish antennas, which focus the signal tightly so it's less exposed to interference. Our project proposed adding a secondary signal redundancy system inspired by these methods."
+        </div>
+        <div class="stage-note">📌 Practice the technical terms — error-correcting codes, directional antenna — before the session so they sound natural.</div>
+      </div>
+    </div>
+    <div class="feedback-section">
+      <div class="feedback-head">
+        <span class="feedback-label">Student 4 + 5 — Closing & Feedback Activity</span>
+        <span class="feedback-timer">~2 min</span>
+      </div>
+      <div class="feedback-body">
+        <div class="feedback-activity">
+          <div class="activity-title">Activity: Emoji Reaction Poll (type in chat)</div>
+          <div class="activity-desc">Student 4 asks guests to react with an emoji based on what surprised them most.</div>
+          <div class="poll-options">
+            <div class="poll-opt">🚀 The distance the signal travels</div>
+            <div class="poll-opt">📡 How noise cancels signals</div>
+            <div class="poll-opt">🛠 The engineering fix</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="closer-script">
+          <strong style="font-size:12px;color:var(--accent-3);display:block;margin-bottom:8px;">Student 4 says:</strong>
+          "We have a fun closing question! Please type an emoji in the chat — which part of our project surprised you most?<br><br>
+          <em>🚀 if it was the distance, 📡 if it was how noise cancels signals, or 🛠 if it was the engineering solution.</em>"<br><br>
+          <strong style="font-size:12px;color:var(--accent-3);display:block;margin:8px 0;">Student 5 says:</strong>
+          "We loved your responses! Every part of this mission is remarkable. Remember — the next time you look up at Mars in the night sky, there is a UAE spacecraft up there, navigating the physics of waves in real time. Thank you so much for being part of our exhibition today!"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GROUP 4 -->
+  <div class="group-panel g3" id="panel-3">
+    <div class="group-header">
+      <div class="group-label">Group 4</div>
+      <div class="group-title">The Acoustic Architects</div>
+      <div class="group-topic">Sheikh Zayed Grand Mosque · Sound wave interference · Acoustics design</div>
+    </div>
+    <div class="time-bar">
+      <div class="time-chip">Total: <span>8 min</span></div>
+      <div class="time-chip">Presentation: <span>6 min</span></div>
+      <div class="time-chip">Feedback activity: <span>2 min</span></div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 1 — Group Leader</span>
+        <span class="script-role">Introduction</span>
+        <span class="script-timer">~1.5 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Welcome, everyone! We are <em>The Acoustic Architects</em>. Have you ever stood inside the Sheikh Zayed Grand Mosque in Abu Dhabi and noticed how beautifully the sound carries? The recitation seems to flow through the space with a rich, full quality.<br><br>
+          That is not an accident — it is <em>physics</em>. Specifically, it is the result of carefully designed wave interference. The domes, arches, and reflective marble surfaces are shaped to control how sound waves interact with each other.<br><br>
+          Our project compares light wave interference with sound wave interference, using the Mosque as our real-world case study."
+        </div>
+        <div class="stage-note">📌 You may open with an audio clip of mosque recitation if your teacher approves — it makes a powerful intro.</div>
+      </div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 2</span>
+        <span class="script-role">Digital exhibition walk-through</span>
+        <span class="script-timer">~1.5 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Please use the link in the chat to visit our project wall in the digital exhibition.<br><br>
+          <em>Zoom in on the poster</em> and look at the cross-section diagram of the mosque dome. You'll see how sound waves reflected from the curved ceiling surfaces travel different distances — and how those path differences determine whether they <em>add together or cancel out</em> at different listening positions. We also included a comparison table showing sound interference versus light interference.<br><br>
+          <em>[Pause 35 seconds]</em><br><br>
+          Please come back whenever you're done!"
+        </div>
+        <div class="stage-note">📌 The dome cross-section diagram should be the visual centerpiece of your poster — make sure it is easy to read when zoomed in.</div>
+      </div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 3</span>
+        <span class="script-role">Screen share — video explanation</span>
+        <span class="script-timer">~2 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "I'll now share my screen and play our video explanation.<br><br>
+          <em>[Share screen and play video]</em><br><br>
+          As our video showed, the principle is the same whether we're talking about light or sound — waves that meet <em>in phase</em> reinforce each other, and waves that meet <em>out of phase</em> cancel. The dome's curved shape is calculated so that reflected sound waves arrive at the congregation in phase — creating the rich, full acoustic effect you feel in that space.<br><br>
+          This is why interference is not just a classroom concept — it is built into the walls of one of the most beautiful buildings in the world."
+        </div>
+        <div class="stage-note">📌 The closing line is strong — deliver it slowly and with confidence.</div>
+      </div>
+    </div>
+    <div class="feedback-section">
+      <div class="feedback-head">
+        <span class="feedback-label">Student 4 + 5 — Closing & Feedback Activity</span>
+        <span class="feedback-timer">~2 min</span>
+      </div>
+      <div class="feedback-body">
+        <div class="feedback-activity">
+          <div class="activity-title">Activity: True or False (type T or F in chat)</div>
+          <div class="activity-desc">Student 4 reads two statements, guests type T or F for each. Student 5 reveals the answers.</div>
+          <div class="poll-options">
+            <div class="poll-opt">Statement 1: Sound and light waves follow the same interference rules</div>
+            <div class="poll-opt">Statement 2: Dome shapes in buildings are designed randomly</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="closer-script">
+          <strong style="font-size:12px;color:var(--accent-4);display:block;margin-bottom:8px;">Student 4 says:</strong>
+          "Let's finish with a quick True or False! I'll say two statements — type <em>T for True or F for False</em> in the chat for each one.<br><br>
+          Statement 1: <em>'Sound and light waves both follow the same principles of interference.'</em><br>
+          Statement 2: <em>'The dome shapes in famous buildings like the Sheikh Zayed Mosque are designed randomly.'</em>"<br><br>
+          <strong style="font-size:12px;color:var(--accent-4);display:block;margin:8px 0;">Student 5 says:</strong>
+          "Statement 1 is <em>True</em> — both follow wave superposition principles. Statement 2 is <em>False</em> — those shapes are carefully calculated by architects and acoustic engineers. Thank you for joining us! We hope this changed how you listen to beautiful spaces."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GROUP 5 -->
+  <div class="group-panel g4" id="panel-4">
+    <div class="group-header">
+      <div class="group-label">Group 5</div>
+      <div class="group-title">The Medical Physicists</div>
+      <div class="group-topic">Interferometry · Eye surgery · Splitting and recombining light · UAE hospitals</div>
+    </div>
+    <div class="time-bar">
+      <div class="time-chip">Total: <span>8 min</span></div>
+      <div class="time-chip">Presentation: <span>6 min</span></div>
+      <div class="time-chip">Feedback activity: <span>2 min</span></div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 1 — Group Leader</span>
+        <span class="script-role">Introduction</span>
+        <span class="script-timer">~1.5 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Welcome! We are <em>The Medical Physicists</em>. Wave interference is not just a physics experiment — in the UAE, it is being used right now to help doctors perform precise eye surgeries and save people's vision.<br><br>
+          The technique is called <em>interferometry</em>. It works by splitting a light wave into two paths, and then recombining them. The interference pattern that forms reveals incredibly precise measurements of the human eye — down to fractions of a millimetre.<br><br>
+          This technology is used in hospitals across the UAE before procedures like LASIK and cataract surgery. Our project explains the physics behind it."
+        </div>
+        <div class="stage-note">📌 The real-world medical application makes this very relatable. You can mention that UAE hospitals use this technology today.</div>
+      </div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 2</span>
+        <span class="script-role">Digital exhibition walk-through</span>
+        <span class="script-timer">~1.5 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Please follow the link in the chat to visit our project in the digital exhibition.<br><br>
+          On our project wall, <em>click to zoom in</em> on the poster. Look for the diagram showing how a single beam of light is split into two — one travels to the eye, one travels a known reference path. When they recombine, the interference pattern tells the device exactly how long each path was. That measurement tells doctors the precise dimensions of your eye.<br><br>
+          <em>[Pause 35 seconds]</em><br><br>
+          Thank you! Come back when you're ready."
+        </div>
+        <div class="stage-note">📌 The beam-splitter diagram should be clearly labeled on the poster — test zoom readability beforehand.</div>
+      </div>
+    </div>
+    <div class="script-card">
+      <div class="script-card-head">
+        <span class="student-badge">Student 3</span>
+        <span class="script-role">Screen share — video explanation</span>
+        <span class="script-timer">~2 min</span>
+      </div>
+      <div class="script-body">
+        <div class="script-text">
+          "Now I'll share my screen and show you our video.<br><br>
+          <em>[Share screen and play video]</em><br><br>
+          As the video explained, the key device is a <em>Michelson interferometer</em>. A light beam hits a beam-splitter, which sends it in two directions at once. One beam reflects off the eye's surface, the other off a mirror at a known distance. When they recombine, the pattern of bright and dark bands tells the instrument the <em>exact difference in path length</em> — which translates to an exact measurement of the eye.<br><br>
+          This is so accurate it can detect differences smaller than the wavelength of light itself — about 500 nanometres. That precision is what makes modern eye surgery safe enough to correct vision permanently."
+        </div>
+        <div class="stage-note">📌 The 500 nanometres fact is impressive — emphasise it slightly to land the impact.</div>
+      </div>
+    </div>
+    <div class="feedback-section">
+      <div class="feedback-head">
+        <span class="feedback-label">Student 4 + 5 — Closing & Feedback Activity</span>
+        <span class="feedback-timer">~2 min</span>
+      </div>
+      <div class="feedback-body">
+        <div class="feedback-activity">
+          <div class="activity-title">Activity: Fill-in-the-blank (type one word in chat)</div>
+          <div class="activity-desc">Student 4 reads an incomplete sentence — guests type the missing word in the chat.</div>
+          <div class="poll-options">
+            <div class="poll-opt">"Interferometry works by _______ a light beam and then recombining it."</div>
+          </div>
+          <div class="activity-desc" style="margin-top:6px;">Answer: <strong>splitting</strong></div>
+        </div>
+        <div class="divider"></div>
+        <div class="closer-script">
+          <strong style="font-size:12px;color:var(--accent-5);display:block;margin-bottom:8px;">Student 4 says:</strong>
+          "We have one final activity for you. Please complete this sentence by typing <em>one word</em> in the chat:<br><br>
+          <em>'Interferometry works by _______ a light beam and then recombining it.'</em><br><br>
+          Think about what we showed you — what does the beam-splitter do?"<br><br>
+          <strong style="font-size:12px;color:var(--accent-5);display:block;margin:8px 0;">Student 5 says:</strong>
+          "The answer is <em>splitting</em>! The beam is split, travels two different paths, and when recombined, the interference pattern reveals precise measurements. The next time you or someone you know has an eye test before surgery, you'll know there's a wave physicist behind the machine. Thank you so much for visiting — it means a lot to us!"
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function show(i) {
+  document.querySelectorAll('.group-panel').forEach((p,j) => p.classList.toggle('active', j===i));
+  document.querySelectorAll('.tab-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+}
+</script>
+</body>
+</html>
